@@ -136,6 +136,22 @@
   let H = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+  function fitOverlayCards() {
+    const availH = Math.max(220, H - 20);
+    const availW = Math.max(280, W - 20);
+    document.querySelectorAll(".dojo-card, .modal-card").forEach((card) => {
+      card.style.transform = "";
+      card.style.transformOrigin = "center center";
+      const rect = card.getBoundingClientRect();
+      if (rect.height > 0 && rect.width > 0) {
+        const scale = Math.min(1, availH / rect.height, availW / rect.width);
+        if (scale < 0.99) {
+          card.style.transform = `scale(${scale.toFixed(3)})`;
+        }
+      }
+    });
+  }
+
   function resize() {
     const vv = window.visualViewport;
     const rect = gameShell ? gameShell.getBoundingClientRect() : null;
@@ -149,6 +165,7 @@
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    requestAnimationFrame(fitOverlayCards);
   }
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", () => {
@@ -297,12 +314,14 @@
     pauseOverlay.classList.add("hidden");
     gameoverOverlay.classList.add("hidden");
     menuOverlay.classList.remove("hidden");
+    requestAnimationFrame(fitOverlayCards);
   }
 
   function togglePause() {
     if (state.phase === "playing") {
       state.phase = "paused";
       pauseOverlay.classList.remove("hidden");
+      requestAnimationFrame(fitOverlayCards);
     } else if (state.phase === "paused") {
       state.phase = "playing";
       pauseOverlay.classList.add("hidden");
@@ -333,6 +352,7 @@
     statComboEl.textContent = state.maxCombo;
 
     gameoverOverlay.classList.remove("hidden");
+    requestAnimationFrame(fitOverlayCards);
     refreshMenuBests();
   }
 
