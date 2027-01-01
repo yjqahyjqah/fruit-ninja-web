@@ -31,10 +31,10 @@ body {
 }
 
 #game-shell {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   touch-action: none;
   background:
@@ -68,7 +68,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  padding: 16px 24px;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -242,9 +242,13 @@ body {
 .overlay {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: radial-gradient(circle at center, rgba(24, 12, 6, 0.58), rgba(12, 6, 3, 0.86));
   backdrop-filter: blur(6px);
   z-index: 20;
@@ -252,13 +256,15 @@ body {
 
 .dojo-card,
 .modal-card {
+  margin: auto;
   width: min(860px, 94vw);
-  padding: 34px 36px;
+  padding: 30px 32px;
   border-radius: 24px;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   text-align: center;
+  flex-shrink: 0;
 }
 
 .modal-card {
@@ -485,21 +491,152 @@ body {
   background: rgba(255, 255, 255, 0.06);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px) and (orientation: portrait) {
   .dojo-card {
-    padding: 24px 18px;
+    padding: 22px 16px;
   }
   .mode-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 16px;
   }
-  #hud {
-    padding: 12px 14px;
+  .mode-card {
+    padding: 14px 14px;
+    gap: 4px;
   }
-  .score-block {
+  .mode-emoji {
     font-size: 32px;
   }
+  .mode-desc {
+    min-height: auto;
+  }
+  .menu-fs-btn {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  #hud {
+    padding: max(10px, env(safe-area-inset-top)) 12px 8px;
+  }
+  .score-block {
+    font-size: 30px;
+  }
   .timer-display {
+    font-size: 24px;
+    padding: 4px 10px;
+  }
+}
+
+/* Compact layout for mobile landscape & short viewports */
+@media (max-height: 540px) {
+  .dojo-card {
+    width: min(760px, 94vw);
+    padding: 14px 18px;
+    border-radius: 16px;
+  }
+  .title-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    margin-bottom: 4px;
+  }
+  .dojo-card h1 {
+    font-size: 28px;
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+  .mode-grid {
+    margin-top: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mode-card {
+    padding: 10px 8px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .mode-emoji {
     font-size: 26px;
-    padding: 4px 12px;
+  }
+  .mode-name {
+    font-size: 15px;
+  }
+  .mode-desc {
+    font-size: 11px;
+    min-height: auto;
+    line-height: 1.3;
+  }
+  .mode-best {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+  .tips-bar {
+    margin-top: 10px;
+    padding-top: 8px;
+    gap: 6px 14px;
+    font-size: 11px;
+  }
+  .menu-fs-btn {
+    top: 10px;
+    right: max(12px, env(safe-area-inset-right));
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .modal-card {
+    padding: 16px 20px;
+    border-radius: 16px;
+  }
+  .modal-card h2 {
+    font-size: 22px;
+  }
+  .stats-grid {
+    margin-top: 12px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .stat-item {
+    padding: 8px 6px;
+  }
+  .stat-val {
+    font-size: 20px;
+  }
+  .modal-actions {
+    margin-top: 14px;
+    flex-direction: row;
+  }
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  #hud {
+    padding: 8px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+  }
+  .score-block {
+    font-size: 26px;
+  }
+  .score-icon {
+    font-size: 22px;
+  }
+  .best-block,
+  .mode-badge {
+    font-size: 11px;
+  }
+  .timer-display {
+    font-size: 22px;
+    padding: 3px 12px;
+  }
+  .life-mark {
+    font-size: 20px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    border-radius: 9px;
   }
 }
