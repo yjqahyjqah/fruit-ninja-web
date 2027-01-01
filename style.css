@@ -34,6 +34,7 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   touch-action: none;
   background:
@@ -206,6 +207,34 @@ body {
 .icon-btn:hover {
   transform: translateY(-2px);
   background: rgba(90, 52, 32, 0.88);
+  border-color: var(--gold);
+}
+
+.icon-btn.active {
+  background: rgba(245, 185, 66, 0.24);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.menu-fs-btn {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 224, 130, 0.32);
+  background: rgba(28, 15, 8, 0.78);
+  color: var(--gold-bright);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 25;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.menu-fs-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(90, 52, 32, 0.9);
   border-color: var(--gold);
 }
 
