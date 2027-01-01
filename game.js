@@ -25,6 +25,9 @@
   const statSlicedEl = document.getElementById("stat-sliced");
   const statComboEl = document.getElementById("stat-combo");
 
+  const gameShell = document.getElementById("game-shell");
+  const btnFullscreen = document.getElementById("btn-fullscreen");
+  const btnMenuFullscreen = document.getElementById("btn-menu-fullscreen");
   const btnMute = document.getElementById("btn-mute");
   const btnPause = document.getElementById("btn-pause");
   const btnHome = document.getElementById("btn-home");
@@ -637,6 +640,62 @@
     btn.addEventListener("click", () => startGame(btn.dataset.mode));
   });
 
+  // Fullscreen helpers
+  function isFullscreen() {
+    return Boolean(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
+  function syncFullscreenUI() {
+    const active = isFullscreen();
+    if (btnFullscreen) {
+      btnFullscreen.textContent = active ? "🗗" : "⛶";
+      btnFullscreen.title = active ? "退出全屏 (F)" : "进入全屏 (F)";
+      btnFullscreen.classList.toggle("active", active);
+    }
+    if (btnMenuFullscreen) {
+      btnMenuFullscreen.textContent = active ? "🗗 退出全屏" : "⛶ 全屏模式";
+    }
+    // Re-sync canvas dimensions after fullscreen transition
+    requestAnimationFrame(resize);
+    setTimeout(resize, 120);
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!isFullscreen()) {
+        const target = gameShell || document.documentElement;
+        if (target.requestFullscreen) {
+          await target.requestFullscreen();
+        } else if (target.webkitRequestFullscreen) {
+          target.webkitRequestFullscreen();
+        } else if (target.msRequestFullscreen) {
+          target.msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+    } catch (_) {
+      // Ignore user-gesture or unsupported browser rejections
+    }
+    syncFullscreenUI();
+  }
+
+  document.addEventListener("fullscreenchange", syncFullscreenUI);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+  if (btnFullscreen) btnFullscreen.addEventListener("click", toggleFullscreen);
+  if (btnMenuFullscreen) btnMenuFullscreen.addEventListener("click", toggleFullscreen);
+
   btnMute.addEventListener("click", () => {
     const muted = audio.toggleMute();
     btnMute.textContent = muted ? "🔇" : "🔊";
@@ -655,6 +714,9 @@
         e.preventDefault();
         togglePause();
       }
+    } else if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      toggleFullscreen();
     } else if (e.key.toLowerCase() === "m") {
       const muted = audio.toggleMute();
       btnMute.textContent = muted ? "🔇" : "🔊";
