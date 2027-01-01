@@ -131,20 +131,33 @@
     },
   ];
 
-  // Viewport
+  // Viewport (use actual visual viewport / shell box so mobile browser bars never clip bottom)
   let W = window.innerWidth;
   let H = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
+    const vv = window.visualViewport;
+    const rect = gameShell ? gameShell.getBoundingClientRect() : null;
+    W = Math.round((vv && vv.width) || (rect && rect.width) || window.innerWidth);
+    H = Math.round((vv && vv.height) || (rect && rect.height) || window.innerHeight);
+    if (gameShell && vv) {
+      gameShell.style.width = `${W}px`;
+      gameShell.style.height = `${H}px`;
+    }
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(resize, 80);
+    setTimeout(resize, 260);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", resize);
+  }
   resize();
 
   // Best scores
@@ -333,17 +346,19 @@
   }
 
   function spawnEntity(isBomb = false, xOverride = null) {
-    const margin = Math.max(70, W * 0.1);
+    const minDim = Math.min(W, H);
+    const sizeScale = Math.max(0.64, Math.min(1, minDim / 560));
+    const margin = Math.max(48, W * 0.1);
     const x = xOverride !== null ? xOverride : margin + Math.random() * (W - margin * 2);
-    const y = H + 52;
+    const y = H + Math.round(44 * sizeScale);
 
     const targetX = W * 0.2 + Math.random() * (W * 0.6);
-    const gravity = Math.max(820, H * 1.18);
-    const peakHeight = H * (0.14 + Math.random() * 0.26);
-    const riseDist = Math.max(240, y - peakHeight);
+    const gravity = Math.max(520, H * 1.25);
+    const peakHeight = H * (0.16 + Math.random() * 0.24);
+    const riseDist = Math.max(H * 0.56, y - peakHeight);
     const vy = -Math.sqrt(2 * gravity * riseDist);
     const flightTime = (-vy / gravity) * 2;
-    const vx = ((targetX - x) / Math.max(0.9, flightTime)) * (0.65 + Math.random() * 0.35);
+    const vx = ((targetX - x) / Math.max(0.85, flightTime)) * (0.65 + Math.random() * 0.35);
 
     if (isBomb) {
       state.entities.push({
@@ -353,7 +368,7 @@
         vx,
         vy,
         gravity,
-        radius: 33,
+        radius: 33 * sizeScale,
         angle: Math.random() * Math.PI * 2,
         vAngle: (Math.random() - 0.5) * 3.8,
         sliced: false,
@@ -368,7 +383,7 @@
         vx,
         vy,
         gravity,
-        radius: ft.radius * (W < 640 ? 0.85 : 1),
+        radius: ft.radius * sizeScale,
         angle: Math.random() * Math.PI * 2,
         vAngle: (Math.random() - 0.5) * 4.5,
         sliced: false,
